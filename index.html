@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elektron Kutubxona</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --sub-text: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --border: #e2e8f0;
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --sub-text: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background 0.3s, color 0.3s;
+            padding-bottom: 50px;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--border);
+        }
+
+        /* Controls (Search & Filter) */
+        .controls {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: space-between;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-color);
+        }
+
+        .cat-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Books Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .book-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+
+        .book-cover {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .book-info {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .book-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .book-author {
+            font-size: 0.9rem;
+            color: var(--sub-text);
+            margin-bottom: 12px;
+        }
+
+        .book-desc {
+            font-size: 0.85rem;
+            color: var(--sub-text);
+            margin-bottom: 16px;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .book-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .book-actions button:first-child {
+            flex: 1;
+        }
+
+        /* Modal (Reader & Add Book) */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            width: 100%;
+            max-width: 750px;
+            max-height: 88vh;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reader-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            line-height: 1.8;
+            font-size: 18px;
+        }
+
+        .modal-body p {
+            margin-bottom: 16px;
+            text-align: justify;
+        }
+
+        /* Add Book Form */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">📚 E-Kutubxona</div>
+    <div class="header-actions">
+        <button class="btn-outline" onclick="toggleDarkMode()">🌙 Rejim</button>
+        <button class="btn-primary" onclick="openAddModal()">+ Kitob qo'shish</button>
+    </div>
+</header>
+
+<div class="controls">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Kitob nomi yoki muallif bo'yicha qidirish..." oninput="renderBooks()">
+    </div>
+    <div class="categories" id="categoryButtons">
+        <button class="cat-btn active" onclick="setCategory('Barchasi', this)">Barchasi</button>
+        <button class="cat-btn" onclick="setCategory('Badiiy', this)">Badiiy</button>
+        <button class="cat-btn" onclick="setCategory('Dasturlash', this)">Dasturlash</button>
+        <button class="cat-btn" onclick="setCategory('Tarix', this)">Tarix</button>
+        <button class="cat-btn" onclick="setCategory('Psixologiya', this)">Psixologiya</button>
+        <button class="cat-btn" onclick="setCategory('Sevimlilar', this)">❤️ Sevimlilar</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="books-grid" id="booksGrid"></div>
+</div>
+
+<!-- Kitob o'qish oynasi -->
+<div class="modal" id="readerModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <h3 id="readerTitle">Kitob nomi</h3>
+                <small id="readerAuthor" style="color: var(--sub-text)">Muallif</small>
+            </div>
+            <div class="reader-controls">
+                <button class="btn-outline" onclick="changeFontSize(-2)">A-</button>
+                <button class="btn-outline" onclick="changeFontSize(2)">A+</button>
+                <button class="btn-outline" onclick="closeModal('readerModal')">✕</button>
+            </div>
+        </div>
+        <div class="modal-body" id="readerContent"></div>
+    </div>
+</div>
+
+<!-- Yangi kitob qo'shish oynasi -->
+<div class="modal" id="addModal">
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header">
+            <h3>Yangi kitob qo'shish</h3>
+            <button class="btn-outline" onclick="closeModal('addModal')">✕</button>
+        </div>
+        <div class="modal-body" style="font-size: 1rem;">
+            <div class="form-group">
+                <label>Kitob nomi</label>
+                <input type="text" id="newTitle" placeholder="Masalan: Alkimyogar">
+            </div>
+            <div class="form-group">
+                <label>Muallif</label>
+                <input type="text" id="newAuthor" placeholder="Masalan: Paulo Koelo">
+            </div>
+            <div class="form-group">
+                <label>Janr</label>
+                <select id="newCategory">
+                    <option value="Badiiy">Badiiy</option>
+                    <option value="Dasturlash">Dasturlash</option>
+                    <option value="Tarix">Tarix</option>
+                    <option value="Psixologiya">Psixologiya</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Qisqacha tavsif</label>
+                <input type="text" id="newDesc" placeholder="Kitob haqida 1-2 gap...">
+            </div>
+            <div class="form-group">
+                <label>Kitob matni</label>
+                <textarea id="newContent" rows="5" placeholder="Kitob mazmunini shu yerga kiriting..."></textarea>
+            </div>
+            <button class="btn-primary" style="width: 100%; padding: 12px;" onclick="addNewBook()">Saqlash</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const defaultBooks = [
+        {
+            id: 1,
+            title: "O'tkan kunlar",
+            author: "Abdulla Qodiriy",
+            category: "Badiiy",
+            color: "linear-gradient(135deg, #1e3a8a, #3b82f6)",
+            desc: "O'zbek romanchiligining ilk va eng yorqin namunasi. Otabek va Kumushbibining fojiali muhabbati.",
+            content: [
+                "1264-inchi hijriy, dalv oyining o'n yettinchisi, qishki kunlarning biri, quyosh botqan, tevarakdan shom azoni eshitiladir...",
+                "Darbozasi sharqi-janubiyga qaratib qurilg'an bu dong'dor saroyni Toshkand, Samarqand va Buxoro savdogarlari egallaganlar, saroydagi bir-ikki hujrani istisno qilish bilan boshqalari musofirlar ila to'la.",
+                "Otabek yigirma to'rt yoshlar chamasida, chiroylik, oq yuzlik, kelishgan qomatlik yigit edi. Uning ko'zlarida aql va zakovat nuri porlab turardi."
+            ]
+        },
+        {
+            id: 2,
+            title: "C++ Dasturlash Asoslari",
+            author: "Bjarne Stroustrup (Adaptatsiya)",
+            category: "Dasturlash",
+            color: "linear-gradient(135deg, #065f46, #10b981)",
+            desc: "Tizimli dasturlash, xotira boshqaruvi va obyektga yo'naltirilgan dasturlash asoslari.",
+            content: [
+                "1-bob: Kirish. C++ yuqori unumdorlikka ega tizimlar va ilovalar yaratish uchun mo'ljallangan kuchli dasturlash tilidir.",
+                "Har bir C++ dasturi main() funksiyasidan boshlanadi. Standart kiritish-chiqarish oqimlari uchun <iostream> kutubxonasidan foydalaniladi.",
+                "Xotira bilan ishlashda ko'rsatkichlar (pointers) va havolalar (references) dastur tezligini oshirishda muhim rol o'ynaydi."
+            ]
+        },
+        {
+            id: 3,
+            title: "Yulduzli tunlar",
+            author: "Pirimqul Qodirov",
+            category: "Tarix",
+            color: "linear-gradient(135deg, #7c2d12, #ea580c)",
+            desc: "Zahiriddin Muhammad Boburning murakkab hayot yo'li, saltanat uchun kurashlari va ijodi haqida tarixiy roman.",
+            content: [
+                "Andijon bahori. O'n ikki yoshli Bobur mirzo taxtga o'tirgan ilk kunlardanoq katta sinovlarga duch keldi.",
+                "Samarqand orzusi va Movarounnahrdagi ichki nizolar yosh hukmdorni qattiq tobladi. U ham qilich, ham qalam bilan tarixda o'chmas iz qoldirdi.",
+                "Boburnoma asari nafaqat tarixiy manba, balki o'zbek nasrining bebaho durdonasi hisoblanadi."
+            ]
+        },
+        {
+            id: 4,
+            title: "Atom odatlar",
+            author: "Jeyms Klir",
+            category: "Psixologiya",
+            color: "linear-gradient(135deg, #4c1d95, #8b5cf6)",
+            desc: "Kichik o'zgarishlar qanday qilib hayotda ulkan natijalarga olib kelishi haqida amaliy qo'llanma.",
+            content: [
+                "Har kuni o'zingizni atigi 1 foizga yaxshilasangiz, bir yil ichida 37 barobar kuchliroq bo'lasiz.",
+                "Odatlar — bu o'z-o'zini takomillashtirishning murakkab foizlaridir. Natijalar darhol ko'rinmasligi mumkin, ammo tizim to'g'ri qurilsa, muvaffaqiyat muqarrar.",
+                "Yangi odat shakllantirishning 4 qoidasi: uni ko'rinadigan, jozibali, oson va qoniqarli qiling."
+            ]
+        },
+        {
+            id: 5,
+            title: "Sariq devni minib",
+            author: "Xudoyberdi To'xtaboyev",
+            category: "Badiiy",
+            color: "linear-gradient(135deg, #991b1b, #ef4444)",
+            desc: "Hoshimjonning sehrli qalpoqcha yordamida boshidan kechirgan kulgili va ibratli sarguzashtlari.",
+            content: [
+                "Mening ismim Hoshimjon. Maktabda uncha yaxshi o'qimasdim, lekin sehrli qalpoqchani topib olganimdan keyin hamma narsa o'zgarib ketdi.",
+                "Qalpoqchani kiyib ko'zdan g'oyib bo'lish mumkin edi. Lekin bilimsiz va mehnatsiz hatto sehrli qalpoqcha ham odamni kulgili ahvolga solib qo'yar ekan.",
+                "Inson o'z aqli va mehnati bilan erishgan yutuqgina haqiqiy baxt keltiradi."
+            ]
+        },
+        {
+            id: 6,
+            title: "Algoritmlar va Ma'lumotlar Tuzilmasi",
+            author: "Thomas Cormen (Qisqacha)",
+            category: "Dasturlash",
+            color: "linear-gradient(135deg, #115e59, #14b8a6)",
+            desc: "Qidiruv, saralash algoritmlari va Big-O murakkablik tahlili asoslari.",
+            content: [
+                "Algoritm — bu ma'lum bir muammoni hal qilish uchun aniq belgilangan qadamlar ketma-ketligidir.",
+                "Ikkilik qidiruv (Binary Search) tartiblangan massivda elementni O(log n) vaqt ichida topish imkonini beradi.",
+                "Massivlar, bog'langan ro'yxatlar (Linked Lists), stek va navbatlar har bir dasturchi bilishi shart bo'lgan asosiy tuzilmalardir."
+            ]
+        }
+    ];
+
+    let books = JSON.parse(localStorage.getItem('my_elibrary_books')) || defaultBooks;
+    let favorites = JSON.parse(localStorage.getItem('my_elibrary_favs')) || [];
+    let currentCategory = 'Barchasi';
+    let currentFontSize = 18;
+
+    function renderBooks() {
+        const grid = document.getElementById('booksGrid');
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        grid.innerHTML = '';
+
+        const filtered = books.filter(book => {
+            const matchesSearch = book.title.toLowerCase().includes(query) || 
+                                  book.author.toLowerCase().includes(query);
+            const matchesCat = currentCategory === 'Barchasi' 
+                ? true 
+                : currentCategory === 'Sevimlilar' 
+                    ? favorites.includes(book.id)
+                    : book.category === currentCategory;
+            return matchesSearch && matchesCat;
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color: var(--sub-text); padding: 40px;">Hech qanday kitob topilmadi.</p>';
+            return;
+        }
+
+        filtered.forEach(book => {
+            const isFav = favorites.includes(book.id);
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.innerHTML = `
+                <div class="book-cover" style="background: ${book.color}">${book.title}</div>
+                <div class="book-info">
+                    <div class="book-category">${book.category}</div>
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-author">${book.author}</div>
+                    <div class="book-desc">${book.desc}</div>
+                    <div class="book-actions">
+                        <button class="btn-primary" onclick="openReader(${book.id})">📖 O'qish</button>
+                        <button class="btn-outline" onclick="toggleFavorite(${book.id})">${isFav ? '❤️' : '🤍'}</button>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function setCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderBooks();
+    }
+
+    function toggleFavorite(id) {
+        if (favorites.includes(id)) {
+            favorites = favorites.filter(favId => favId !== id);
+        } else {
+            favorites.push(id);
+        }
+        localStorage.setItem('my_elibrary_favs', JSON.stringify(favorites));
+        renderBooks();
+    }
+
+    function openReader(id) {
+        const book = books.find(b => b.id === id);
+        if (!book) return;
+        document.getElementById('readerTitle').innerText = book.title;
+        document.getElementById('readerAuthor').innerText = book.author;
+        const contentDiv = document.getElementById('readerContent');
+        contentDiv.innerHTML = book.content.map(p => `<p>${p}</p>`).join('');
+        document.getElementById('readerModal').classList.add('open');
+    }
+
+    function changeFontSize(delta) {
+        currentFontSize = Math.max(14, Math.min(28, currentFontSize + delta));
+        document.getElementById('readerContent').style.fontSize = currentFontSize + 'px';
+    }
+
+    function openAddModal() {
+        document.getElementById('addModal').classList.add('open');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('open');
+    }
+
+    function addNewBook() {
+        const title = document.getElementById('newTitle').value.trim();
+        const author = document.getElementById('newAuthor').value.trim();
+        const category = document.getElementById('newCategory').value;
+        const desc = document.getElementById('newDesc').value.trim();
+        const contentRaw = document.getElementById('newContent').value.trim();
+
+        if (!title || !author || !contentRaw) {
+            alert("Iltimos, kitob nomi, muallif va matnini kiriting!");
+            return;
+        }
+
+        const colors = [
+            "linear-gradient(135deg, #0284c7, #38bdf8)",
+            "linear-gradient(135deg, #be185d, #f43f5e)",
+            "linear-gradient(135deg, #3730a3, #6366f1)"
+        ];
+
+        const newBook = {
+            id: Date.now(),
+            title,
+            author,
+            category,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            desc: desc || "Foydalanuvchi tomonidan qo'shilgan kitob.",
+            content: contentRaw.split('\n').filter(line => line.trim() !== '')
+        };
+
+        books.unshift(newBook);
+        localStorage.setItem('my_elibrary_books', JSON.stringify(books));
+        
+        // Formani tozalash
+        document.getElementById('newTitle').value = '';
+        document.getElementById('newAuthor').value = '';
+        document.getElementById('newDesc').value = '';
+        document.getElementById('newContent').value = '';
+        
+        closeModal('addModal');
+        renderBooks();
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    // Dastlabki yuklash
+    renderBooks();
+</script>
+
+</body>
+</html>
